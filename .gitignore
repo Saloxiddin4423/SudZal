@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.next-*/
+.env
+.env.*
+!.env.example
+coverage/
+.test-build/
+data/
+*.log
+
+tsconfig.tsbuildinfo

@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  ASSISTANT
+}
+
+enum BookingStatus {
+  ACTIVE
+  CANCELLED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  fullName     String
+  username     String     @unique
+  passwordHash String
+  role         Role       @default(ASSISTANT)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  bookings     Booking[]
+  auditLogs    AuditLog[]
+}
+
+model Judge {
+  id        String    @id @default(cuid())
+  fullName  String
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+}
+
+model Courtroom {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  judgeId     String
+  courtroomId String
+  userId      String
+  date        DateTime      @db.Date
+  startTime   String
+  endTime     String
+  note        String?       @db.VarChar(1000)
+  status      BookingStatus @default(ACTIVE)
+  cancelledAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  judge       Judge         @relation(fields: [judgeId], references: [id])
+  courtroom   Courtroom     @relation(fields: [courtroomId], references: [id])
+  user        User          @relation(fields: [userId], references: [id])
+
+  @@index([date, courtroomId, status])
+  @@index([date, judgeId])
+  @@index([userId, date])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String
+  entityType String
+  entityId   String
+  oldValue   Json?
+  newValue   Json?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}

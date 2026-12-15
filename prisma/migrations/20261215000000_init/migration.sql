@@ -1,0 +1,18 @@
+CREATE TYPE "Role" AS ENUM ('ADMIN', 'ASSISTANT');
+CREATE TYPE "BookingStatus" AS ENUM ('ACTIVE', 'CANCELLED');
+CREATE TABLE "User" ("id" TEXT NOT NULL,"fullName" TEXT NOT NULL,"username" TEXT NOT NULL,"passwordHash" TEXT NOT NULL,"role" "Role" NOT NULL DEFAULT 'ASSISTANT',"isActive" BOOLEAN NOT NULL DEFAULT true,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "User_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Judge" ("id" TEXT NOT NULL,"fullName" TEXT NOT NULL,"isActive" BOOLEAN NOT NULL DEFAULT true,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Judge_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Courtroom" ("id" TEXT NOT NULL,"name" TEXT NOT NULL,"isActive" BOOLEAN NOT NULL DEFAULT true,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Courtroom_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Booking" ("id" TEXT NOT NULL,"judgeId" TEXT NOT NULL,"courtroomId" TEXT NOT NULL,"userId" TEXT NOT NULL,"date" DATE NOT NULL,"startTime" TEXT NOT NULL,"endTime" TEXT NOT NULL,"note" VARCHAR(1000),"status" "BookingStatus" NOT NULL DEFAULT 'ACTIVE',"cancelledAt" TIMESTAMP(3),"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Booking_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "AuditLog" ("id" TEXT NOT NULL,"userId" TEXT NOT NULL,"action" TEXT NOT NULL,"entityType" TEXT NOT NULL,"entityId" TEXT NOT NULL,"oldValue" JSONB,"newValue" JSONB,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT "AuditLog_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
+CREATE UNIQUE INDEX "Courtroom_name_key" ON "Courtroom"("name");
+CREATE INDEX "Booking_date_courtroomId_status_idx" ON "Booking"("date","courtroomId","status");
+CREATE INDEX "Booking_date_judgeId_idx" ON "Booking"("date","judgeId");
+CREATE INDEX "Booking_userId_date_idx" ON "Booking"("userId","date");
+CREATE INDEX "AuditLog_createdAt_idx" ON "AuditLog"("createdAt");
+CREATE INDEX "AuditLog_entityType_entityId_idx" ON "AuditLog"("entityType","entityId");
+ALTER TABLE "Booking" ADD CONSTRAINT "Booking_judgeId_fkey" FOREIGN KEY ("judgeId") REFERENCES "Judge"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Booking" ADD CONSTRAINT "Booking_courtroomId_fkey" FOREIGN KEY ("courtroomId") REFERENCES "Courtroom"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Booking" ADD CONSTRAINT "Booking_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "AuditLog" ADD CONSTRAINT "AuditLog_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

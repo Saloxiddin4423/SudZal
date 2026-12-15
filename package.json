@@ -1,0 +1,46 @@
+{
+  "name": "sud-zallari-bandlash",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "local": "node --experimental-strip-types scripts/local-dev.ts",
+    "db:local": "node --experimental-strip-types scripts/local-db.ts",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "test": "tsc src/lib/booking.ts --target ES2020 --module commonjs --moduleResolution node --outDir .test-build --esModuleInterop --skipLibCheck && node --test src/lib/booking.test.cjs",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "node --experimental-strip-types prisma/seed.ts",
+    "admin:create": "node --experimental-strip-types prisma/create-admin.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
+    "@hookform/resolvers": "^3.10.0",
+    "@prisma/client": "^6.5.0",
+    "bcryptjs": "^3.0.2",
+    "jose": "^6.0.10",
+    "lucide-react": "^0.468.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "autoprefixer": "^10.4.21",
+    "prisma": "^6.5.0",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  },
+  "optionalDependencies": {
+    "@next/swc-wasm-nodejs": "15.5.29"
+  }
+}
