@@ -62,3 +62,14 @@ Netlify cannot reach this computer's database directly. To keep the database loc
 4. Set `NEXT_PUBLIC_API_BASE_URL` in Netlify environment settings to that tunnel URL and redeploy.
 
 If the tunnel URL changes, update the Netlify variable and redeploy. Keep `.env` and `data/local-postgres` out of Git. This setup depends on the local computer and its internet connection remaining available.
+
+## Netlify frontend with a Render API
+
+The `render.yaml` Blueprint deploys this Next.js application as a Render web service. The service provides the API routes; the Netlify build provides the public frontend.
+
+1. Create a Render Blueprint from this repository and select the Free web service.
+2. Set `DATABASE_URL` to a hosted PostgreSQL connection string. Do not point it at the local PGlite database: Render cannot reach a database on the local computer without a tunnel.
+3. After the Render service deploys, set Netlify's `NEXT_PUBLIC_API_BASE_URL` to the Render service URL (for example, `https://sud-zallari-api.onrender.com`) and redeploy the Netlify site.
+4. Keep `FRONTEND_ORIGIN` on Render set to the exact Netlify site origin so browser API requests and administrator sessions work across the two hosts.
+
+The Render Free web service sleeps after 15 minutes without requests. The first request after it sleeps can take about one minute. The hosted PostgreSQL database is separate from the Render web service; use a database provider and plan appropriate for the booking records, and keep a backup before moving existing data.
