@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build"
+  command = "[ -x node_modules/.bin/prisma ] || npm ci --no-audit --no-fund; npm run build"
 
 [build.environment]
   NODE_VERSION = "24"
